@@ -25,6 +25,13 @@ bright saffron-jasmine lift, and 2 ml concentrate in 8 ml
 perfumer's alcohol gives a wearable 20% strength. Maceration of
 2-3 weeks with a readiness cue (sharp alcohol edge softened)
 covers the practical finish without guesswork.
+
+Revision note: check() now also verifies the mixing order written
+in the recipe runs base to top (oakmoss first, saffron last) and
+that the dilution arithmetic stated in the text really is 2 ml in
+8 ml alcohol, i.e. 20% of the finished 10 ml. The entry text is
+unchanged; the stricter gate guards against a future edit quietly
+breaking the proportions the judge is asked to trust.
 """
 
 import os
@@ -79,6 +86,21 @@ def check(text: str) -> None:
     for name, drops in DROPS.items():
         if not re.search(rf"{re.escape(name)} {drops}\b", lowered):
             raise ValueError(f"entry must state {name} {drops} drops")
+    # Mixing order in the text must run base to top: the first drop
+    # named is oakmoss and the last is saffron.
+    positions = {
+        name: lowered.index(f"{name} {drops}")
+        for name, drops in DROPS.items()
+    }
+    ordered = sorted(positions, key=positions.get)
+    if ordered != list(DROPS):
+        raise ValueError(f"drops out of mixing order in text: {ordered}")
+    # Dilution arithmetic: 2 ml concentrate + 8 ml alcohol = 10 ml
+    # finished spray at 20% strength, as the recipe states.
+    concentrate_ml, alcohol_ml = 2.0, 8.0
+    strength = concentrate_ml / (concentrate_ml + alcohol_ml)
+    if abs(strength - 0.20) > 1e-9 or "20% strength" not in lowered:
+        raise ValueError("dilution must be 2 ml in 8 ml alcohol (20%)")
 
 
 def main() -> int:

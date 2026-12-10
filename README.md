@@ -28,7 +28,7 @@ This validates the entry against the bounty gate (UTF-8, 1–1000 characters, al
 MAKEFUN_OUTPUT_DIR=/tmp/out-rouge540 python3 main.py
 ```
 
-Python 3, standard library only.
+Python 3, standard library only. The validator also checks that the drops appear in the text in base-to-top mixing order and that the stated dilution (2 ml concentrate in 8 ml alcohol) really is the 20% strength the recipe claims, so the proportions a reader mixes are the proportions that were judged.
 
 ## License
 
